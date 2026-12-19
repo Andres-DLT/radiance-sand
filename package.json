@@ -1,0 +1,21 @@
+{
+  "name": "radiance-sand",
+  "version": "1.0.0",
+  "description": "Sandbox interactivo de física y química de píxeles (arena, agua, fuego, humo, ácido, electricidad, pólvora, vidrio, lava) con Iluminación Global 2D en tiempo real mediante Radiance Cascades en WebGL2 a 60 FPS.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "serve": "python3 -m http.server 8767"
+  },
+  "keywords": [
+    "webgl2",
+    "radiance-cascades",
+    "global-illumination",
+    "falling-sand",
+    "cellular-automata",
+    "shaders",
+    "javascript"
+  ],
+  "author": "Andres De La Torre F.",
+  "license": "MIT"
+}

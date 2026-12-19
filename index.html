@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Radiance Sand — Física de píxeles e Iluminación Global 2D en WebGL2</title>
+  <meta name="description" content="Sandbox de física y química de píxeles (arena, agua, fuego, humo, ácido, electricidad, pólvora, vidrio y lava) con Iluminación Global 2D en tiempo real mediante Radiance Cascades en WebGL2.">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="masthead">
+      <div class="masthead-brand">
+        <img src="assets/favicon.svg" alt="" width="38" height="38" class="brand-mark">
+        <div>
+          <h1 data-i18n="appTitle">Radiance Sand</h1>
+          <p class="masthead-subtitle" data-i18n="appSubtitle">
+            Física y química de píxeles en tiempo real + Iluminación Global 2D mediante Radiance Cascades en WebGL2 a 60 FPS.
+          </p>
+        </div>
+      </div>
+
+      <div class="masthead-controls">
+        <label class="field-compact">
+          <span data-i18n="presetLabel">Diorama</span>
+          <select id="diorama-select" aria-label="Elegir diorama">
+            <option value="catedral" data-i18n="dioramaCatedral">Catedral de Arena y Vidrio</option>
+            <option value="reactor" data-i18n="dioramaReactor">Reactor de Pólvora y Rayos</option>
+            <option value="alquimia" data-i18n="dioramaAlquimia">Cámara de Ácido y Lava</option>
+            <option value="hoguera" data-i18n="dioramaHoguera">Hoguera Nocturna</option>
+          </select>
+        </label>
+        <div class="btn-group">
+          <button type="button" id="btn-lang" class="btn btn-ghost mono">ES / en</button>
+          <button type="button" id="btn-theme" class="btn btn-ghost" data-i18n="themeLight">Claro</button>
+        </div>
+      </div>
+    </header>
+
+    <section class="telemetry-strip" aria-label="Métricas de simulación">
+      <div class="metric">
+        <span class="metric-label" data-i18n="mFps">Rendimiento</span>
+        <strong id="metric-fps" class="metric-value mono">— FPS</strong>
+      </div>
+      <div class="metric">
+        <span class="metric-label" data-i18n="mParticles">Partículas</span>
+        <strong id="metric-particles" class="metric-value mono">—</strong>
+      </div>
+      <div class="metric">
+        <span class="metric-label" data-i18n="mCascades">Cascadas GI</span>
+        <strong id="metric-cascades" class="metric-value mono">3 niveles</strong>
+      </div>
+      <div class="metric">
+        <span class="metric-label" data-i18n="mRenderer">Motor gráfico</span>
+        <strong id="metric-renderer" class="metric-value mono">—</strong>
+      </div>
+      <div class="metric">
+        <span class="metric-label" data-i18n="mStatus">Reacción activa</span>
+        <strong id="metric-status" class="metric-value">Fuego</strong>
+      </div>
+    </section>
+
+    <main class="workspace-grid">
+      <section class="canvas-column">
+        <div class="canvas-stage">
+          <canvas id="sand-canvas" width="768" height="480" aria-label="Lienzo interactivo Radiance Sand"></canvas>
+        </div>
+        <div class="canvas-footer">
+          <span class="muted-note" data-i18n="paintHint">Clic izquierdo: pintar elemento · Clic derecho: borrar · Arrastra sobre el lienzo</span>
+          <div class="btn-group">
+            <button type="button" id="btn-play-pause" class="btn btn-primary" data-i18n="btnPause">Pausar</button>
+            <button type="button" id="btn-step" class="btn btn-secondary" data-i18n="btnStep">+1 paso</button>
+            <button type="button" id="btn-clear" class="btn btn-ghost" data-i18n="btnClear">Limpiar</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="controls-column">
+        <article class="panel-card">
+          <h2 data-i18n="paletteTitle">Elementos químicos y ópticos</h2>
+          <div id="element-palette" class="element-palette"></div>
+          <p id="element-hint" class="element-hint mono">—</p>
+        </article>
+
+        <article class="panel-card">
+          <h2 data-i18n="controlsTitle">Óptica Radiance Cascades</h2>
+          <div class="control-stack">
+            <label class="field-compact">
+              <span data-i18n="viewModeLabel">Vista óptica</span>
+              <select id="view-mode-select">
+                <option value="0" data-i18n="viewCombined">Combinado (GI)</option>
+                <option value="1" data-i18n="viewRadiance">Solo Radiancia GI</option>
+                <option value="2" data-i18n="viewAlbedo">Albedo sin luz</option>
+                <option value="3" data-i18n="viewOcclusion">Opacidad óptica</option>
+              </select>
+            </label>
+
+            <label class="slider-row">
+              <span><span data-i18n="brushLabel">Pincel</span> <strong id="brush-value" class="mono">5 px</strong></span>
+              <input type="range" id="brush-slider" min="1" max="16" step="1" value="5">
+            </label>
+            <label class="slider-row">
+              <span><span data-i18n="ambientLabel">Luz ambiente</span> <strong id="ambient-value" class="mono">0.24</strong></span>
+              <input type="range" id="ambient-slider" min="0.02" max="0.90" step="0.02" value="0.24">
+            </label>
+            <label class="slider-row">
+              <span><span data-i18n="giGainLabel">Intensidad GI</span> <strong id="gi-value" class="mono">1.25×</strong></span>
+              <input type="range" id="gi-slider" min="0.3" max="2.4" step="0.05" value="1.25">
+            </label>
+            <label class="slider-row">
+              <span><span data-i18n="cascadesLabel">Cascadas</span> <strong id="cascades-value" class="mono">3</strong></span>
+              <input type="range" id="cascades-slider" min="2" max="4" step="1" value="3">
+            </label>
+          </div>
+        </article>
+      </aside>
+    </main>
+
+    <footer class="site-footer">
+      <span data-i18n="footerNote">Radiance Sand — Autómatas celulares + Radiance Cascades 2D en WebGL2 puro</span>
+      <a href="https://github.com/Andres-DLT/radiance-sand" target="_blank" rel="noopener noreferrer" data-i18n="footerRepo">Código fuente en GitHub</a>
+    </footer>
+  </div>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
