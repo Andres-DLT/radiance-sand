@@ -56,11 +56,35 @@ test('los 4 dioramas empaquetan texturas RGBA válidas y pasan auditoría DOM/i1
     assert.ok(emitPixels > 20, `Diorama ${id} debe tener fuentes de luz emisivas`);
   }
 
+  // Verificar demostraciones guiadas injectReactionDemo
+  sim.injectReactionDemo('lava_water');
+  const stonesBefore = sim.cells.reduce((acc, c) => acc + (c === EL.STONE ? 1 : 0), 0);
+  for (let i = 0; i < 20; i++) sim.step();
+  const stonesAfter = sim.cells.reduce((acc, c) => acc + (c === EL.STONE ? 1 : 0), 0);
+  assert.ok(stonesAfter > stonesBefore, `lava_water debería formar piedra (${stonesBefore} -> ${stonesAfter})`);
+
+  sim.injectReactionDemo('electric_reactor');
+  const powderBefore = sim.cells.reduce((acc, c) => acc + (c === EL.GUNPOWDER ? 1 : 0), 0);
+  for (let i = 0; i < 20; i++) sim.step();
+  const powderAfter = sim.cells.reduce((acc, c) => acc + (c === EL.GUNPOWDER ? 1 : 0), 0);
+  assert.ok(powderAfter < powderBefore, `electric_reactor debería detonar pólvora (${powderBefore} -> ${powderAfter})`);
+
+  sim.injectReactionDemo('glass_light');
+  assert.ok(sim.activeCount > 500, 'glass_light debe poblar la escena con fuente y lente');
+
+  // Paridad exacta de claves ES y EN
+  const esKeys = Object.keys(I18N.es).sort();
+  const enKeys = Object.keys(I18N.en).sort();
+  assert.deepEqual(esKeys, enKeys, 'Las claves i18n en ES y EN deben coincidir exactamente');
+
   const html = await fs.readFile(path.join(ROOT, 'index.html'), 'utf8');
   const appJs = await fs.readFile(path.join(ROOT, 'src/app.js'), 'utf8');
   const htmlIds = new Set(Array.from(html.matchAll(/\bid="([^"]+)"/g), (m) => m[1]));
   for (const [, refId] of appJs.matchAll(/\bid\('([^']+)'\)/g)) {
     assert.ok(htmlIds.has(refId), `ID faltante en index.html: ${refId}`);
+  }
+  for (const [, helpId] of html.matchAll(/data-help="([^"]+)"/g)) {
+    assert.ok(htmlIds.has(helpId), `Drawer de ayuda faltante en index.html: ${helpId}`);
   }
   for (const [, key] of html.matchAll(/data-i18n="([^"]+)"/g)) {
     assert.ok(key in I18N.es && key in I18N.en, `Clave i18n faltante: ${key}`);

@@ -518,4 +518,33 @@ export class SandSimulation {
 
     this.packTextures();
   }
+
+  /** Prepara y dispara una demostración química u óptica determinista para el modo guiado. */
+  injectReactionDemo(kind) {
+    if (kind === 'glass_light') {
+      this.loadDiorama('catedral');
+      // Fuente luminosa intensa justo encima de la lente de vidrio para resaltar transmisión y sombras
+      this.fillRect(118, 45, 138, 58, EL.FIRE);
+      this.fillRect(122, 59, 134, 65, EL.LAVA);
+      // Bloques laterales de vidrio coloreado y piedra para contrastar sombra dura vs. luz filtrada
+      this.fillRect(58, 66, 70, 90, EL.GLASS);
+      this.fillRect(46, 72, 54, 84, EL.PHOSPHOR);
+    } else if (kind === 'lava_water') {
+      this.loadDiorama('alquimia');
+      // Columna de agua cayendo directamente sobre el estanque de lava para formar piedra y humo
+      this.fillRect(92, 112, 164, 136, EL.WATER);
+    } else if (kind === 'electric_reactor') {
+      this.loadDiorama('reactor');
+      // Pulsos eléctricos sobre agua y pólvora para detonar reacción en cadena luminosa
+      this.paintCircle(128, 96, 7, EL.ELECTRIC);
+      this.paintCircle(104, 108, 6, EL.ELECTRIC);
+      this.paintCircle(152, 108, 6, EL.ELECTRIC);
+    } else if (kind === 'acid_corrode') {
+      this.loadDiorama('alquimia');
+      // Refuerza el chorro de ácido sobre el puente de madera y piedra (contenido arriba por vidrio)
+      this.fillRect(102, 26, 154, 52, EL.ACID);
+      this.fillRect(122, 58, 134, 86, EL.ACID);
+    }
+    this.packTextures();
+  }
 }

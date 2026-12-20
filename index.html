@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
 </head>
-<body>
+<body data-view="guided">
   <div class="app-shell">
     <header class="masthead">
       <div class="masthead-brand">
@@ -19,14 +19,18 @@
         <div>
           <h1 data-i18n="appTitle">Radiance Sand</h1>
           <p class="masthead-subtitle" data-i18n="appSubtitle">
-            Física y química de píxeles en tiempo real + Iluminación Global 2D mediante Radiance Cascades en WebGL2 a 60 FPS.
+            Pinta arena, agua, fuego o vidrio y observa cómo cada píxel brillante lanza luz y sombras reales en tu navegador.
           </p>
         </div>
       </div>
 
       <div class="masthead-controls">
+        <div class="view-toggle" role="group" aria-label="Nivel de interfaz">
+          <button type="button" id="btn-view-guided" class="seg-btn is-active" data-view-target="guided" data-i18n="viewGuided">Guiado</button>
+          <button type="button" id="btn-view-lab" class="seg-btn" data-view-target="lab" data-i18n="viewLab">Laboratorio</button>
+        </div>
         <label class="field-compact">
-          <span data-i18n="presetLabel">Diorama</span>
+          <span data-i18n="presetLabel">Escena</span>
           <select id="diorama-select" aria-label="Elegir diorama">
             <option value="catedral" data-i18n="dioramaCatedral">Catedral de Arena y Vidrio</option>
             <option value="reactor" data-i18n="dioramaReactor">Reactor de Pólvora y Rayos</option>
@@ -50,44 +54,107 @@
         <span class="metric-label" data-i18n="mParticles">Partículas</span>
         <strong id="metric-particles" class="metric-value mono">—</strong>
       </div>
-      <div class="metric">
+      <div class="metric lab-only">
         <span class="metric-label" data-i18n="mCascades">Cascadas GI</span>
         <strong id="metric-cascades" class="metric-value mono">3 niveles</strong>
       </div>
-      <div class="metric">
+      <div class="metric lab-only">
         <span class="metric-label" data-i18n="mRenderer">Motor gráfico</span>
         <strong id="metric-renderer" class="metric-value mono">—</strong>
       </div>
       <div class="metric">
-        <span class="metric-label" data-i18n="mStatus">Reacción activa</span>
+        <span class="metric-label" data-i18n="mStatus">Material activo</span>
         <strong id="metric-status" class="metric-value">Fuego</strong>
+      </div>
+    </section>
+
+    <!-- RECORRIDO EDUCATIVO VISUAL (5 EXPERIMENTOS EN 1 CLIC) -->
+    <section id="lesson-strip" class="lesson-card" aria-label="Recorrido interactivo">
+      <div class="lesson-top">
+        <span class="lesson-kicker" data-i18n="lessonsHeader">Aprende viendo y tocando (5 experimentos rápidos)</span>
+        <div class="lesson-tabs" role="tablist">
+          <button type="button" class="lesson-tab is-active" data-lesson="0" data-i18n="l1Tab">1. Con vs. sin luz</button>
+          <button type="button" class="lesson-tab" data-lesson="1" data-i18n="l2Tab">2. Vitrales y sombras</button>
+          <button type="button" class="lesson-tab" data-lesson="2" data-i18n="l3Tab">3. Lava + Agua</button>
+          <button type="button" class="lesson-tab" data-lesson="3" data-i18n="l4Tab">4. Rayo y pólvora</button>
+          <button type="button" class="lesson-tab" data-lesson="4" data-i18n="l5Tab">5. Cascadas GI</button>
+          <button type="button" id="btn-toggle-lessons" class="btn btn-ghost btn-xs" data-i18n="btnHideLessons">Ocultar guía</button>
+        </div>
+      </div>
+      <div class="lesson-body" id="lesson-body">
+        <div class="lesson-copy">
+          <strong id="lesson-title" data-i18n="l1Title">La diferencia entre color plano y luz global real</strong>
+          <p id="lesson-desc" data-i18n="l1Body">Sin iluminación global, el fuego es solo un píxel naranja plano. Arrastra la cortina sobre el lienzo para ver cómo Radiance Cascades calcula luz y sombras reales en tiempo real.</p>
+        </div>
+        <div class="lesson-actions">
+          <button type="button" id="btn-lesson-try" class="btn btn-accent" data-i18n="l1Action">Activar cortina Antes / Después</button>
+          <button type="button" id="btn-lesson-next" class="btn btn-secondary" data-i18n="btnLessonNext">Siguiente →</button>
+        </div>
       </div>
     </section>
 
     <main class="workspace-grid">
       <section class="canvas-column">
-        <div class="canvas-stage">
-          <canvas id="sand-canvas" width="768" height="480" aria-label="Lienzo interactivo Radiance Sand"></canvas>
+        <div class="canvas-card">
+          <div class="canvas-stage" id="canvas-stage">
+            <canvas id="sand-canvas" width="768" height="480" aria-label="Lienzo interactivo Radiance Sand"></canvas>
+            <div id="split-overlay" class="split-overlay" hidden>
+              <span class="split-tag split-tag-left" data-i18n="splitBefore">Sin Luz Global (Albedo)</span>
+              <span class="split-tag split-tag-right" data-i18n="splitAfter">Con Radiance Cascades (GI)</span>
+              <button type="button" id="split-handle" class="split-handle" aria-label="Arrastrar cortina comparativa" title="Arrastra ↔">↔</button>
+            </div>
+          </div>
+          <div class="visual-legend" aria-label="Leyenda óptica de materiales">
+            <span class="leg-item"><i class="swatch sw-emit"></i><span data-i18n="legEmitter">Emisor de luz (Fuego, Lava, Fósforo)</span></span>
+            <span class="leg-item"><i class="swatch sw-opaque"></i><span data-i18n="legOpaque">Bloquea luz (Piedra, Madera)</span></span>
+            <span class="leg-item"><i class="swatch sw-glass"></i><span data-i18n="legGlass">Filtra luz (Vidrio)</span></span>
+            <span class="leg-item"><i class="swatch sw-react"></i><span data-i18n="legReactive">Fluido / reactivo (Agua, Ácido, Chispa)</span></span>
+          </div>
         </div>
+
         <div class="canvas-footer">
-          <span class="muted-note" data-i18n="paintHint">Clic izquierdo: pintar elemento · Clic derecho: borrar · Arrastra sobre el lienzo</span>
+          <span class="muted-note" data-i18n="paintHint">Clic izquierdo: pintar · Clic derecho: borrar · Arrastra la cortina para comparar</span>
           <div class="btn-group">
+            <button type="button" id="btn-split-compare" class="btn btn-accent-soft" data-i18n="btnSplitCompare">Comparar Sin Luz ↔ Con Luz</button>
             <button type="button" id="btn-play-pause" class="btn btn-primary" data-i18n="btnPause">Pausar</button>
-            <button type="button" id="btn-step" class="btn btn-secondary" data-i18n="btnStep">+1 paso</button>
+            <button type="button" id="btn-step" class="btn btn-secondary lab-only" data-i18n="btnStep">+1 paso</button>
             <button type="button" id="btn-clear" class="btn btn-ghost" data-i18n="btnClear">Limpiar</button>
+            <button type="button" id="btn-open-lab" class="btn btn-ghost btn-xs guided-only" data-i18n="btnOpenLab">Abrir Laboratorio completo →</button>
           </div>
         </div>
       </section>
 
       <aside class="controls-column">
         <article class="panel-card">
-          <h2 data-i18n="paletteTitle">Elementos químicos y ópticos</h2>
-          <div id="element-palette" class="element-palette"></div>
+          <div class="card-head compact">
+            <h2 data-i18n="paletteTitle">Materiales</h2>
+            <button type="button" class="btn-help" data-help="help-palette" aria-expanded="false" data-i18n="btnExplain">?</button>
+          </div>
+          <div id="help-palette" class="edu-drawer" hidden data-i18n="helpPalette"></div>
+          <div id="element-palette" class="element-palette-grouped"></div>
           <p id="element-hint" class="element-hint mono">—</p>
+          <div class="recipe-block">
+            <span class="recipe-kicker" data-i18n="recipesTitle">Recetas rápidas (1 clic)</span>
+            <div id="recipe-chips" class="recipe-chips">
+              <button type="button" class="recipe-chip" data-recipe="lava_water" data-i18n="recipeLavaWater">Lava + Agua → Piedra</button>
+              <button type="button" class="recipe-chip" data-recipe="electric_reactor" data-i18n="recipeSparkPowder">Chispa + Pólvora → Estallido</button>
+              <button type="button" class="recipe-chip" data-recipe="acid_corrode" data-i18n="recipeAcidStone">Ácido + Piedra → Corrosión</button>
+            </div>
+          </div>
+          <div class="brush-inline">
+            <label class="slider-row">
+              <span><span data-i18n="brushLabel">Tamaño de pincel</span> <strong id="brush-value" class="mono">5 px</strong></span>
+              <input type="range" id="brush-slider" min="1" max="16" step="1" value="5">
+            </label>
+          </div>
         </article>
 
-        <article class="panel-card">
-          <h2 data-i18n="controlsTitle">Óptica Radiance Cascades</h2>
+        <article id="optics-card" class="panel-card lab-only">
+          <div class="card-head compact">
+            <h2 data-i18n="controlsTitle">Óptica Radiance Cascades</h2>
+            <button type="button" class="btn-help" data-help="help-optics" aria-expanded="false" data-i18n="btnExplain">?</button>
+          </div>
+          <div id="help-optics" class="edu-drawer" hidden data-i18n="helpOptics"></div>
           <div class="control-stack">
             <label class="field-compact">
               <span data-i18n="viewModeLabel">Vista óptica</span>
@@ -100,15 +167,11 @@
             </label>
 
             <label class="slider-row">
-              <span><span data-i18n="brushLabel">Pincel</span> <strong id="brush-value" class="mono">5 px</strong></span>
-              <input type="range" id="brush-slider" min="1" max="16" step="1" value="5">
-            </label>
-            <label class="slider-row">
               <span><span data-i18n="ambientLabel">Luz ambiente</span> <strong id="ambient-value" class="mono">0.24</strong></span>
               <input type="range" id="ambient-slider" min="0.02" max="0.90" step="0.02" value="0.24">
             </label>
             <label class="slider-row">
-              <span><span data-i18n="giGainLabel">Intensidad GI</span> <strong id="gi-value" class="mono">1.25×</strong></span>
+              <span><span data-i18n="giGainLabel">Intensidad de luz</span> <strong id="gi-value" class="mono">1.25×</strong></span>
               <input type="range" id="gi-slider" min="0.3" max="2.4" step="0.05" value="1.25">
             </label>
             <label class="slider-row">
@@ -121,8 +184,19 @@
     </main>
 
     <footer class="site-footer">
-      <span data-i18n="footerNote">Radiance Sand — Autómatas celulares + Radiance Cascades 2D en WebGL2 puro</span>
-      <a href="https://github.com/Andres-DLT/radiance-sand" target="_blank" rel="noopener noreferrer" data-i18n="footerRepo">Código fuente en GitHub</a>
+      <div class="footer-top">
+        <span data-i18n="footerNote">Radiance Sand — Autómatas celulares + Radiance Cascades 2D en WebGL2 puro</span>
+        <a href="https://github.com/Andres-DLT/radiance-sand" target="_blank" rel="noopener noreferrer" data-i18n="footerRepo">Código fuente en GitHub</a>
+      </div>
+      <nav class="portfolio-strip" aria-label="Portfolio demos">
+        <span class="pf-label" data-i18n="pfSeries">Explora la serie:</span>
+        <a href="https://andres-dlt.github.io/micro-gpt-cristal/">Micro-GPT</a>
+        <a href="https://andres-dlt.github.io/repo-metropolis/">Repo Metropolis</a>
+        <a href="https://andres-dlt.github.io/radiance-sand/" class="is-current" aria-current="page">Radiance Sand</a>
+        <a href="https://andres-dlt.github.io/vector-atlas-3d/">Vector Atlas</a>
+        <a href="https://andres-dlt.github.io/raft-chaos-lab/">Raft</a>
+        <a href="https://andres-dlt.github.io/criaturas-evolutivas/">Criaturas</a>
+      </nav>
     </footer>
   </div>
 

@@ -131,6 +131,7 @@ uniform float uAmbient;
 uniform float uGiGain;
 uniform int uViewMode;
 uniform vec3 uBgColor;
+uniform float uSplitX;
 
 vec3 decodeHdr(vec3 c) {
   vec3 clamped = min(c, vec3(0.992));
@@ -155,25 +156,38 @@ void main() {
   vec3 radiance = decodeHdr(giSample.rgb) * (1.25 * uGiGain);
   float visibility = giSample.a;
 
-  if (uViewMode == 2) {
-    // Albedo crudo sin GI
-    vec3 raw = mix(uBgColor, alb.rgb, alb.a);
-    fragColor = vec4(raw, 1.0);
-    return;
-  }
+  // Cortina interactiva Antes (Albedo sin GI) vs. Después (Radiance Cascades GI)
+  if (uSplitX >= 0.0) {
+    if (abs(uv.x - uSplitX) < 0.0028) {
+      fragColor = vec4(0.95, 0.93, 0.88, 1.0);
+      return;
+    }
+    if (uv.x < uSplitX) {
+      vec3 rawSplit = mix(uBgColor, alb.rgb, alb.a);
+      fragColor = vec4(rawSplit, 1.0);
+      return;
+    }
+  } else {
+    if (uViewMode == 2) {
+      // Albedo crudo sin GI
+      vec3 raw = mix(uBgColor, alb.rgb, alb.a);
+      fragColor = vec4(raw, 1.0);
+      return;
+    }
 
-  if (uViewMode == 3) {
-    // Mapa de opacidad óptica y visibilidad
-    vec3 occVis = vec3(ro.a, visibility * 0.65, max(ro.r, max(ro.g, ro.b)));
-    fragColor = vec4(occVis, 1.0);
-    return;
-  }
+    if (uViewMode == 3) {
+      // Mapa de opacidad óptica y visibilidad
+      vec3 occVis = vec3(ro.a, visibility * 0.65, max(ro.r, max(ro.g, ro.b)));
+      fragColor = vec4(occVis, 1.0);
+      return;
+    }
 
-  if (uViewMode == 1) {
-    // Solo campo de Radiancia GI
-    vec3 onlyGi = acesToneMap(radiance * 1.45 + ro.rgb * 1.2);
-    fragColor = vec4(onlyGi, 1.0);
-    return;
+    if (uViewMode == 1) {
+      // Solo campo de Radiancia GI
+      vec3 onlyGi = acesToneMap(radiance * 1.45 + ro.rgb * 1.2);
+      fragColor = vec4(onlyGi, 1.0);
+      return;
+    }
   }
 
   // Modo 0: Combinado (Albedo * (Ambiente*Visibilidad + GI) + Emisión directa + Halo atmosférico)
@@ -223,6 +237,8 @@ export class RadianceRenderer {
     this.giGain = 1.25;
     this.cascadeCount = 3;
     this.dark = true;
+    this.splitEnabled = false;
+    this.splitX = 0.5;
 
     this._initWebGL2();
   }
@@ -271,6 +287,7 @@ export class RadianceRenderer {
         giGain: gl.getUniformLocation(this.compProg, 'uGiGain'),
         viewMode: gl.getUniformLocation(this.compProg, 'uViewMode'),
         bgColor: gl.getUniformLocation(this.compProg, 'uBgColor'),
+        splitX: gl.getUniformLocation(this.compProg, 'uSplitX'),
       };
 
       this.isWebGL2 = true;
@@ -350,6 +367,7 @@ export class RadianceRenderer {
     gl.uniform1f(this.uComp.ambient, this.ambient);
     gl.uniform1f(this.uComp.giGain, this.giGain);
     gl.uniform1i(this.uComp.viewMode, this.viewMode);
+    gl.uniform1f(this.uComp.splitX, this.splitEnabled ? Math.max(0.02, Math.min(0.98, this.splitX)) : -1.0);
     if (this.dark) gl.uniform3f(this.uComp.bgColor, 0.08, 0.075, 0.07);
     else gl.uniform3f(this.uComp.bgColor, 0.14, 0.135, 0.125);
 
@@ -377,5 +395,11 @@ export class RadianceRenderer {
     this._tmpCtx.putImageData(this._imgData, 0, 0);
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(this._tmpCanvas, 0, 0, this.canvas.width, this.canvas.height);
+
+    if (this.splitEnabled) {
+      const sx = Math.round(Math.max(0.02, Math.min(0.98, this.splitX)) * this.canvas.width);
+      ctx.fillStyle = 'rgba(242, 237, 224, 0.95)';
+      ctx.fillRect(sx - 1, 0, 3, this.canvas.height);
+    }
   }
 }
