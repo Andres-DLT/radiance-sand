@@ -232,6 +232,7 @@ export class RadianceRenderer {
     this.simH = simHeight;
     this.isWebGL2 = false;
     this.modeLabel = 'Canvas 2D';
+    this.modeKey = 'rendererFallback';
     this.viewMode = 0;
     this.ambient = 0.24;
     this.giGain = 1.25;
@@ -292,9 +293,11 @@ export class RadianceRenderer {
 
       this.isWebGL2 = true;
       this.modeLabel = 'WebGL2 · Radiance Cascades';
+      this.modeKey = 'rendererWebgl';
     } catch {
       this.isWebGL2 = false;
       this.modeLabel = 'Canvas 2D (Fallback)';
+      this.modeKey = 'rendererFallback';
     }
   }
 

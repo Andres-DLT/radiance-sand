@@ -3,8 +3,26 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Radiance Sand — Física de píxeles e Iluminación Global 2D en WebGL2</title>
-  <meta name="description" content="Sandbox de física y química de píxeles (arena, agua, fuego, humo, ácido, electricidad, pólvora, vidrio y lava) con Iluminación Global 2D en tiempo real mediante Radiance Cascades en WebGL2.">
+  <title data-i18n-doc="docTitle">Radiance Sand — Física de píxeles e Iluminación Global 2D en WebGL2</title>
+  <meta name="description" content="Sandbox de física y química de píxeles (arena, agua, fuego, humo, ácido, electricidad, pólvora, vidrio, lava y luz de color) con Iluminación Global 2D en tiempo real mediante Radiance Cascades en WebGL2.">
+  <link rel="canonical" href="https://andres-dlt.github.io/radiance-sand/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Radiance Sand">
+  <meta property="og:title" content="Radiance Sand — Física de píxeles e Iluminación Global 2D en WebGL2">
+  <meta property="og:description" content="Pinta arena, agua, fuego, vidrio y luz de color y observa cómo cada píxel brillante lanza luz y sombras reales (Radiance Cascades en WebGL2).">
+  <meta property="og:url" content="https://andres-dlt.github.io/radiance-sand/">
+  <meta property="og:image" content="https://andres-dlt.github.io/radiance-sand/assets/og.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Radiance Sand: física de píxeles e iluminación global 2D con Radiance Cascades en WebGL2">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Radiance Sand — Física de píxeles e Iluminación Global 2D en WebGL2">
+  <meta name="twitter:description" content="Pinta arena, agua, fuego, vidrio y luz de color y observa cómo cada píxel brillante lanza luz y sombras reales con Radiance Cascades en WebGL2.">
+  <meta name="twitter:image" content="https://andres-dlt.github.io/radiance-sand/assets/og.png">
+  <meta name="twitter:image:alt" content="Radiance Sand: física de píxeles e iluminación global 2D con Radiance Cascades en WebGL2">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,33 +37,42 @@
         <div>
           <h1 data-i18n="appTitle">Radiance Sand</h1>
           <p class="masthead-subtitle" data-i18n="appSubtitle">
-            Pinta arena, agua, fuego o vidrio y observa cómo cada píxel brillante lanza luz y sombras reales en tu navegador.
+            Pinta arena, agua, fuego, vidrio o luz de color y observa cómo cada píxel brillante lanza luz y sombras reales en tu navegador.
           </p>
         </div>
       </div>
 
       <div class="masthead-controls">
-        <div class="view-toggle" role="group" aria-label="Nivel de interfaz">
+        <div class="view-toggle" role="group" aria-label="Nivel de interfaz" data-i18n-aria="ariaViewLevel">
           <button type="button" id="btn-view-guided" class="seg-btn is-active" data-view-target="guided" data-i18n="viewGuided">Guiado</button>
           <button type="button" id="btn-view-lab" class="seg-btn" data-view-target="lab" data-i18n="viewLab">Laboratorio</button>
         </div>
         <label class="field-compact">
           <span data-i18n="presetLabel">Escena</span>
-          <select id="diorama-select" aria-label="Elegir diorama">
-            <option value="catedral" data-i18n="dioramaCatedral">Catedral de Arena y Vidrio</option>
-            <option value="reactor" data-i18n="dioramaReactor">Reactor de Pólvora y Rayos</option>
-            <option value="alquimia" data-i18n="dioramaAlquimia">Cámara de Ácido y Lava</option>
-            <option value="hoguera" data-i18n="dioramaHoguera">Hoguera Nocturna</option>
+          <select id="diorama-select" aria-label="Elegir escena" data-i18n-aria="ariaDiorama">
+            <optgroup label="Cuadros de ejemplo" data-i18n-label="optGroupSamples">
+              <option value="cueva" data-i18n="sceneCueva">Cueva</option>
+              <option value="vitral" data-i18n="sceneVitral">Vitral</option>
+              <option value="lava" data-i18n="sceneLava">Lava</option>
+            </optgroup>
+            <optgroup label="Dioramas ópticos" data-i18n-label="optGroupDioramas">
+              <option value="catedral" selected data-i18n="dioramaCatedral">Catedral de Arena y Vidrio</option>
+              <option value="reactor" data-i18n="dioramaReactor">Reactor de Pólvora y Rayos</option>
+              <option value="alquimia" data-i18n="dioramaAlquimia">Cámara de Ácido y Lava</option>
+              <option value="hoguera" data-i18n="dioramaHoguera">Hoguera Nocturna</option>
+            </optgroup>
           </select>
         </label>
-        <div class="btn-group">
-          <button type="button" id="btn-lang" class="btn btn-ghost mono">ES / en</button>
+        <div class="btn-group masthead-actions">
+          <button type="button" id="btn-lang" class="btn btn-ghost mono" aria-label="Cambiar idioma a inglés" data-i18n-aria="ariaLang">ES / en</button>
+          <button type="button" id="btn-share" class="btn btn-ghost" data-i18n="btnShare">Copiar enlace</button>
+          <button type="button" id="btn-tour" class="btn btn-ghost" aria-label="Abrir recorrido de bienvenida" data-i18n-aria="ariaTourBtn" data-i18n="btnTour">? Recorrido</button>
           <button type="button" id="btn-theme" class="btn btn-ghost" data-i18n="themeLight">Claro</button>
         </div>
       </div>
     </header>
 
-    <section class="telemetry-strip" aria-label="Métricas de simulación">
+    <section class="telemetry-strip" aria-label="Métricas de simulación" data-i18n-aria="ariaMetrics">
       <div class="metric">
         <span class="metric-label" data-i18n="mFps">Rendimiento</span>
         <strong id="metric-fps" class="metric-value mono">— FPS</strong>
@@ -69,16 +96,16 @@
     </section>
 
     <!-- RECORRIDO EDUCATIVO VISUAL (5 EXPERIMENTOS EN 1 CLIC) -->
-    <section id="lesson-strip" class="lesson-card" aria-label="Recorrido interactivo">
+    <section id="lesson-strip" class="lesson-card" aria-label="Recorrido interactivo" data-i18n-aria="ariaLessons">
       <div class="lesson-top">
         <span class="lesson-kicker" data-i18n="lessonsHeader">Aprende viendo y tocando (5 experimentos rápidos)</span>
         <div class="lesson-tabs" role="tablist">
-          <button type="button" class="lesson-tab is-active" data-lesson="0" data-i18n="l1Tab">1. Con vs. sin luz</button>
-          <button type="button" class="lesson-tab" data-lesson="1" data-i18n="l2Tab">2. Vitrales y sombras</button>
-          <button type="button" class="lesson-tab" data-lesson="2" data-i18n="l3Tab">3. Lava + Agua</button>
-          <button type="button" class="lesson-tab" data-lesson="3" data-i18n="l4Tab">4. Rayo y pólvora</button>
-          <button type="button" class="lesson-tab" data-lesson="4" data-i18n="l5Tab">5. Cascadas GI</button>
-          <button type="button" id="btn-toggle-lessons" class="btn btn-ghost btn-xs" data-i18n="btnHideLessons">Ocultar guía</button>
+          <button type="button" role="tab" aria-selected="true" class="lesson-tab is-active" data-lesson="0" data-i18n="l1Tab">1. Con vs. sin luz</button>
+          <button type="button" role="tab" aria-selected="false" class="lesson-tab" data-lesson="1" data-i18n="l2Tab">2. Vitrales y sombras</button>
+          <button type="button" role="tab" aria-selected="false" class="lesson-tab" data-lesson="2" data-i18n="l3Tab">3. Lava + Agua</button>
+          <button type="button" role="tab" aria-selected="false" class="lesson-tab" data-lesson="3" data-i18n="l4Tab">4. Rayo y pólvora</button>
+          <button type="button" role="tab" aria-selected="false" class="lesson-tab" data-lesson="4" data-i18n="l5Tab">5. Cascadas GI</button>
+          <button type="button" id="btn-toggle-lessons" class="btn btn-ghost btn-xs" aria-expanded="true" data-i18n="btnHideLessons">Ocultar guía</button>
         </div>
       </div>
       <div class="lesson-body" id="lesson-body">
@@ -97,15 +124,15 @@
       <section class="canvas-column">
         <div class="canvas-card">
           <div class="canvas-stage" id="canvas-stage">
-            <canvas id="sand-canvas" width="768" height="480" aria-label="Lienzo interactivo Radiance Sand"></canvas>
+            <canvas id="sand-canvas" width="768" height="480" aria-label="Lienzo interactivo de Radiance Sand" data-i18n-aria="ariaCanvas" tabindex="0"></canvas>
             <div id="split-overlay" class="split-overlay" hidden>
               <span class="split-tag split-tag-left" data-i18n="splitBefore">Sin Luz Global (Albedo)</span>
               <span class="split-tag split-tag-right" data-i18n="splitAfter">Con Radiance Cascades (GI)</span>
-              <button type="button" id="split-handle" class="split-handle" aria-label="Arrastrar cortina comparativa" title="Arrastra ↔">↔</button>
+              <button type="button" id="split-handle" class="split-handle" aria-label="Arrastrar cortina comparativa (flechas izquierda o derecha)" data-i18n-aria="ariaSplit" title="Arrastra ↔" data-i18n-title="titleSplit">↔</button>
             </div>
           </div>
-          <div class="visual-legend" aria-label="Leyenda óptica de materiales">
-            <span class="leg-item"><i class="swatch sw-emit"></i><span data-i18n="legEmitter">Emisor de luz (Fuego, Lava, Fósforo)</span></span>
+          <div class="visual-legend" aria-label="Leyenda óptica de materiales" data-i18n-aria="ariaLegend">
+            <span class="leg-item"><i class="swatch sw-emit"></i><span data-i18n="legEmitter">Emisor de luz (Fuego, Lava, Fósforo, Luz)</span></span>
             <span class="leg-item"><i class="swatch sw-opaque"></i><span data-i18n="legOpaque">Bloquea luz (Piedra, Madera)</span></span>
             <span class="leg-item"><i class="swatch sw-glass"></i><span data-i18n="legGlass">Filtra luz (Vidrio)</span></span>
             <span class="leg-item"><i class="swatch sw-react"></i><span data-i18n="legReactive">Fluido / reactivo (Agua, Ácido, Chispa)</span></span>
@@ -128,11 +155,30 @@
         <article class="panel-card">
           <div class="card-head compact">
             <h2 data-i18n="paletteTitle">Materiales</h2>
-            <button type="button" class="btn-help" data-help="help-palette" aria-expanded="false" data-i18n="btnExplain">?</button>
+            <button type="button" class="btn-help" data-help="help-palette" aria-expanded="false" aria-label="Explicar panel de materiales" data-i18n-aria="ariaHelpPalette" title="Mostrar u ocultar explicación" data-i18n-title="titleHelp" data-i18n="btnExplain">?</button>
           </div>
           <div id="help-palette" class="edu-drawer" hidden data-i18n="helpPalette"></div>
           <div id="element-palette" class="element-palette-grouped"></div>
           <p id="element-hint" class="element-hint mono">—</p>
+
+          <div class="light-brush-box">
+            <div class="light-brush-head">
+              <span class="recipe-kicker" data-i18n="hueLabel">Color del pincel de luz</span>
+              <i id="hue-swatch" class="el-swatch hue-swatch" aria-hidden="true"></i>
+            </div>
+            <div id="light-swatches" class="light-swatches" role="group" aria-label="Colores rápidos del pincel de luz" data-i18n-aria="ariaLightSwatches"></div>
+            <input type="range" id="hue-slider" class="hue-slider" min="0" max="255" step="1" value="200" aria-label="Tono del pincel de luz" data-i18n-aria="ariaHue">
+          </div>
+
+          <div class="recipe-block">
+            <span class="recipe-kicker" data-i18n="scenesTitle">Cuadros de ejemplo (1 clic)</span>
+            <div id="scene-chips" class="recipe-chips">
+              <button type="button" class="recipe-chip" data-scene="cueva" data-i18n="sceneCueva">Cueva</button>
+              <button type="button" class="recipe-chip" data-scene="vitral" data-i18n="sceneVitral">Vitral</button>
+              <button type="button" class="recipe-chip" data-scene="lava" data-i18n="sceneLava">Lava</button>
+            </div>
+          </div>
+
           <div class="recipe-block">
             <span class="recipe-kicker" data-i18n="recipesTitle">Recetas rápidas (1 clic)</span>
             <div id="recipe-chips" class="recipe-chips">
@@ -141,6 +187,7 @@
               <button type="button" class="recipe-chip" data-recipe="acid_corrode" data-i18n="recipeAcidStone">Ácido + Piedra → Corrosión</button>
             </div>
           </div>
+
           <div class="brush-inline">
             <label class="slider-row">
               <span><span data-i18n="brushLabel">Tamaño de pincel</span> <strong id="brush-value" class="mono">5 px</strong></span>
@@ -152,7 +199,7 @@
         <article id="optics-card" class="panel-card lab-only">
           <div class="card-head compact">
             <h2 data-i18n="controlsTitle">Óptica Radiance Cascades</h2>
-            <button type="button" class="btn-help" data-help="help-optics" aria-expanded="false" data-i18n="btnExplain">?</button>
+            <button type="button" class="btn-help" data-help="help-optics" aria-expanded="false" aria-label="Explicar óptica Radiance Cascades" data-i18n-aria="ariaHelpOptics" title="Mostrar u ocultar explicación" data-i18n-title="titleHelp" data-i18n="btnExplain">?</button>
           </div>
           <div id="help-optics" class="edu-drawer" hidden data-i18n="helpOptics"></div>
           <div class="control-stack">
@@ -188,16 +235,41 @@
         <span data-i18n="footerNote">Radiance Sand — Autómatas celulares + Radiance Cascades 2D en WebGL2 puro</span>
         <a href="https://github.com/Andres-DLT/radiance-sand" target="_blank" rel="noopener noreferrer" data-i18n="footerRepo">Código fuente en GitHub</a>
       </div>
-      <nav class="portfolio-strip" aria-label="Portfolio demos">
+      <nav class="portfolio-strip" aria-label="Demos del portafolio" data-i18n-aria="ariaPortfolio">
+        <a href="https://andres-dlt.github.io/" class="pf-home" data-i18n="pfHome">← Portafolio</a>
         <span class="pf-label" data-i18n="pfSeries">Explora la serie:</span>
         <a href="https://andres-dlt.github.io/micro-gpt-cristal/">Micro-GPT</a>
         <a href="https://andres-dlt.github.io/repo-metropolis/">Repo Metropolis</a>
         <a href="https://andres-dlt.github.io/radiance-sand/" class="is-current" aria-current="page">Radiance Sand</a>
         <a href="https://andres-dlt.github.io/vector-atlas-3d/">Vector Atlas</a>
         <a href="https://andres-dlt.github.io/raft-chaos-lab/">Raft</a>
-        <a href="https://andres-dlt.github.io/criaturas-evolutivas/">Criaturas</a>
+        <a href="https://andres-dlt.github.io/criaturas-evolutivas/" data-i18n="pfCreatures">Criaturas</a>
       </nav>
     </footer>
+  </div>
+
+  <div id="copy-toast" class="copy-toast" role="status" aria-live="polite" hidden></div>
+
+  <div id="tour" class="tour" role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-label="Recorrido de bienvenida" data-i18n-aria="ariaTour" hidden>
+    <div class="tour-card">
+      <div class="tour-head">
+        <span class="tour-kicker mono"><span data-i18n="tourStep">Paso</span> <span id="tour-n">1</span> <span data-i18n="tourOf">de</span> 3</span>
+        <button type="button" id="tour-close" class="tour-close" aria-label="Cerrar recorrido" data-i18n-aria="ariaTourClose">×</button>
+      </div>
+      <h2 id="tour-title">—</h2>
+      <p id="tour-body"></p>
+      <div id="tour-dots" class="tour-dots" aria-hidden="true">
+        <span class="tour-dot is-active" data-dot="0"></span>
+        <span class="tour-dot" data-dot="1"></span>
+        <span class="tour-dot" data-dot="2"></span>
+      </div>
+      <div class="tour-actions">
+        <button type="button" id="tour-skip" class="btn btn-ghost" data-i18n="tourSkip">Saltar</button>
+        <span class="tour-spacer"></span>
+        <button type="button" id="tour-back" class="btn btn-secondary" data-i18n="tourBack">Atrás</button>
+        <button type="button" id="tour-next" class="btn btn-accent" data-i18n="tourNext">Siguiente</button>
+      </div>
+    </div>
   </div>
 
   <script type="module" src="src/app.js"></script>
